@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .slider {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            width: 320px;
+        }
+        .value {
+            font-weight: bold;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        .track {
+            position: relative;
+            height: 6px;
+            background: rgb(182, 182, 182);
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .polzun {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 15px;
+            height: 15px;
+            background: rgb(125, 171, 255);
+            border-radius: 50%;
+            cursor: grab;
+            left: 0%;
+        }
+        .inscription {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="slider">
+        <div class="value" id="value">50</div>
+        <div class="track" id="track">
+            <div class="polzun" id="polzun"></div>
+        </div>
+        <div class="inscription">
+            <span>0</span>
+            <span>100</span>
+        </div>
+    </div>
+
+    <script>
+        const track = document.getElementById('track');
+        const polzun = document.getElementById('polzun');
+        const value = document.getElementById('value');
+
+        const min = 0;
+        const max = 100;
+        let current = 50;
+
+        function updateTrack(k) {
+            const box = track.getBoundingClientRect();
+            let proportion = (k - box.left) / box.width;
+            proportion = Math.min(1, Math.max(0, proportion));
+            current = Math.round(min + proportion * (max - min));
+
+            const move = proportion * 100;
+            polzun.style.left = move + '%';
+
+            value.textContent = current;
+        }
+        function mouseMove(e) {
+            updateTrack(e.clientX);
+        }
+        function mouseUp() {
+            document.removeEventListener('mousemove', mouseMove);
+            document.removeEventListener('mouseup', mouseUp);
+        }
+        polzun.addEventListener('mousedown', 
+        function(e) {
+            e.preventDefault();
+            document.addEventListener('mousemove', mouseMove);
+            document.addEventListener('mouseup', mouseUp);
+            updateTrack(e.clientX);
+        });
+
+        track.addEventListener('click', function(e) {
+            if (e.target === polzun) return;
+            updateTrack(e.clientX);
+        })
+
+        const start = (current - min) / (max - min) * 100
+        polzun.style.left = start + '%';
+        value.textContent = current;
+    </script>
+</body>
+</html>
